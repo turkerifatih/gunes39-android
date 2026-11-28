@@ -1,0 +1,43 @@
+
+name: Gunes39 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kaynak kodunu al
+        uses: actions/checkout@v4
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle kur
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Projeyi ZIP'ten çıkar
+        run: |
+          mkdir project
+          unzip Gunes39-Android-Projesi.zip -d project
+
+      - name: APK oluştur
+        working-directory: project
+        run: gradle assembleDebug
+
+      - name: APK'yı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gunes39-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
